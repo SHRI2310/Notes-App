@@ -4,12 +4,15 @@ import ApiError from "../utils/ApiError.js";
 // ===== CREATE NOTE =====
 export const createNote = async (req, res, next) => {
   try {
+    const { title, content } = req.body;
+    if(!title || !content)   throw new ApiError(400, "Title and content are required");
     const note = await Note.create({
-      ...req.body,
+      title,
+      content,
       owner: req.user.userId, // set from auth middleware
     });
 
-    res.status(201).json(note);
+  return res.status(201).json(note);
   } catch (err) {
     next(err);
   }
@@ -18,8 +21,9 @@ export const createNote = async (req, res, next) => {
 // ===== GET ALL NOTES (user-specific) =====
 export const getNotes = async (req, res, next) => {
   try {
-    const notes = await Note.find({ owner: req.user.userId });
-    res.json(notes);
+    //will return all notes of loggedin user
+  const notes = await Note.find({ owner: req.user.userId });
+   return  res.json(notes);
   } catch (err) {
     next(err);
   }
@@ -33,7 +37,7 @@ export const getNote = async (req, res, next) => {
     if (note.owner.toString() !== req.user.userId)
       throw new ApiError(403, "Forbidden");
 
-    res.json(note);
+    return   res.json(note);
   } catch (err) {
     next(err);
   }

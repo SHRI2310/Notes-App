@@ -49,10 +49,6 @@ export const loginController = async (req, res, next) => {
       { expiresIn: "7d" }
     );
 
-    // Save refresh token in DB (optional)
-    user.refreshToken = refreshToken;
-    await user.save();
-
     // Set refresh token in HTTP-only cookie
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -77,7 +73,7 @@ export const refreshTokenController = async (req, res, next) => {
     const payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
 
     const user = await User.findById(payload.userId);
-    if (!user || user.refreshToken !== refreshToken)
+    if (!user)
       throw new ApiError(403, "Invalid refresh token");
 
     const accessToken = jwt.sign(
@@ -98,17 +94,14 @@ export const refreshTokenController = async (req, res, next) => {
 // ===== LOGOUT =====
 export const logoutController = async (req, res, next) => {
   try {
-    const refreshToken = req.cookies.refreshToken;
+    // Clear refresh token cookie
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: false, 
+      path: "/api/auth/refresh",
+    });
 
-    if (refreshToken) {
-      const user = await User.findOne({ refreshToken });
-      if (user) {
-        user.refreshToken = null;
-        await user.save();
-      }
-    }
-
-    res.clearCookie("refreshToken", { path: "/api/auth/refresh" });
     res.json({ message: "Logged out successfully" });
   } catch (err) {
     next(err);

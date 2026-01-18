@@ -112,15 +112,15 @@ No design or styling evaluation
    
 # API Endpoints
 ## Authentication
-POST	/api/auth/register	Register a new user
-POST	/api/auth/login	Login user and return access token
-POST	/api/auth/logout	Logout user and clear refresh token
-POST	/api/auth/refresh	Generate new access token using refresh token
+1. POST	/api/auth/register	Register a new user
+2. POST	/api/auth/login	Login user and return access token
+3. POST	/api/auth/logout	Logout user and clear refresh token
+4. POST	/api/auth/refresh	Generate new access token using refresh token
 ## Notes
-POST	/api/notes	Create a new note (Rate limited to 5 per minute)        
-GET	/api/notes	Get all notes for the logged-in user
-GET	/api/notes/:id	Get a single note by ID (only if owned by user)
-DELETE	/api/notes/:id	Delete a note by ID (only if owned by user)
+1. POST	/api/notes	Create a new note (Rate limited to 5 per minute)        
+2. GET	/api/notes	Get all notes for the logged-in user
+3. GET	/api/notes/:id	Get a single note by ID (only if owned by user)
+4. DELETE	/api/notes/:id	Delete a note by ID (only if owned by user)
 
 # Explanation of rate-limiting logic
 Each user can create a maximum of 5 notes per minute.
